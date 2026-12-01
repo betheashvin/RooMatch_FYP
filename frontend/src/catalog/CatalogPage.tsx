@@ -311,21 +311,19 @@ export function CatalogPage() {
             <label className="catalog-sort">
               <span className="sr-only">Sort furniture</span>
               <select
-                value={params.get("sort") ?? "recommended"}
+                value={params.get("sort") ?? "name"}
                 onChange={(event) =>
                   updateFilters({
                     sort:
-                      event.target.value === "recommended"
+                      event.target.value === "name"
                         ? null
                         : event.target.value,
                   })
                 }
               >
-                <option value="recommended">Recommended</option>
+                <option value="name">Name: A to Z</option>
                 <option value="price-asc">Price: low to high</option>
                 <option value="price-desc">Price: high to low</option>
-                <option value="size-asc">Smallest footprint</option>
-                <option value="name">Name: A to Z</option>
               </select>
               <CatalogIcon name="chevron" />
             </label>

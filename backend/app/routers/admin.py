@@ -175,7 +175,7 @@ def delete_product(product_id: str, session: Db):
         except ValidationError:
             raise HTTPException(409, "Correct the dimensions before deleting this product so saved layouts can retain it.") from None
         session.exec(update(LayoutItem).where(LayoutItem.product_id == product.id).values(
-            product_id=None, custom_dimensions=dimensions.model_dump(),
+            product_id=None,
             label=func.coalesce(func.nullif(LayoutItem.label, ""), product.name[:120]),
         ))
     session.delete(product)

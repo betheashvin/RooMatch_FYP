@@ -104,7 +104,7 @@ export function filterCatalog(products: Product[], params: URLSearchParams, minP
     return words.every((word) => text.includes(word));
   });
 
-  switch (params.get("sort")) {
+  switch (params.get("sort") ?? "name") {
     case "price-asc": return filtered.sort((a, b) => a.price_pkr - b.price_pkr);
     case "price-desc": return filtered.sort((a, b) => b.price_pkr - a.price_pkr);
     case "size-asc": return filtered.sort((a, b) => a.width_cm * a.depth_cm - b.width_cm * b.depth_cm);

@@ -34,17 +34,7 @@ class ItemWrite(BaseModel):
     x_position_cm: float = Field(allow_inf_nan=False)
     y_position_cm: float = Field(allow_inf_nan=False)
     rotation_deg: int = Field(default=0, ge=0, lt=360)
-    is_fixed: bool = False
-    custom_dimensions: Dimensions | None = None
     label: str | None = Field(default=None, max_length=120)
-
-    @model_validator(mode="after")
-    def custom_item_has_dimensions(self):
-        if self.product_id is None and self.custom_dimensions is None:
-            raise ValueError("Custom or owned items require dimensions.")
-        if self.product_id is not None and self.custom_dimensions is not None:
-            raise ValueError("Catalog items use their catalog dimensions.")
-        return self
 
 
 class LayoutWrite(BaseModel):

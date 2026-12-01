@@ -1,4 +1,4 @@
-"""Account, session and saved-layout tables for ERD v2."""
+"""Account, session and saved-layout tables"""
 
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
@@ -79,7 +79,5 @@ class LayoutItem(SQLModel, table=True):
     x_position_cm: float
     y_position_cm: float
     rotation_deg: int = 0
-    is_fixed: bool = False
-    custom_dimensions: dict | None = Field(default=None, sa_column=json_column(nullable=True))
     label: str | None = Field(default=None, max_length=120)
     sort_order: int = 0

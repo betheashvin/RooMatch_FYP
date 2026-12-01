@@ -145,20 +145,12 @@ export interface User {
   created_at: string;
 }
 
-export interface CustomDimensions {
-  width_cm: number;
-  depth_cm: number;
-  height_cm?: number | null;
-}
-
 export interface SavedItem {
   item_id?: string;
   product_id: string | null;
   x_position_cm: number;
   y_position_cm: number;
   rotation_deg: number;
-  is_fixed: boolean;
-  custom_dimensions: CustomDimensions | null;
   label?: string | null;
   product?: Product | null;
 }

@@ -105,11 +105,14 @@ export function FurniturePalette({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-ink">{p.name}</span>
-                {p.description && (
+                {/* {p.description && (
                   <span className="block line-clamp-2 text-xs text-ink/60">{p.description}</span>
-                )}
+                )} */}
                 <span className="block text-xs text-ink/60">
-                  {p.width_cm}×{p.depth_cm} cm · Rs {p.price_pkr.toLocaleString("en-PK")}
+                  {p.width_cm}×{p.depth_cm} cm
+                </span>
+                <span className="block text-xs text-ink/60">
+                  Rs {p.price_pkr.toLocaleString("en-PK")}
                 </span>
                 <span className="block text-[11px] uppercase tracking-wide text-ink/40">
                   {CATEGORY_LABEL[p.category]}

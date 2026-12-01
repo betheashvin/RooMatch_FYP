@@ -25,6 +25,11 @@ export function AccountLinks({ onSignIn }: { onSignIn?: () => void }) {
           <Link to="/dashboard" className="text-sage hover:text-cream">
             My layouts
           </Link>
+          {user.is_admin && (
+            <Link to="/admin" className="text-sage hover:text-cream">
+              Admin
+            </Link>
+          )}
           <button
             disabled={busy}
             onClick={() => void signOut()}

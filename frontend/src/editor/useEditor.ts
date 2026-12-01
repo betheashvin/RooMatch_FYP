@@ -3,7 +3,6 @@ import { useReducer } from "react";
 import type {
   Category,
   Door,
-  FixedItem,
   FitReport,
   Footprint,
   Layout,
@@ -21,7 +20,6 @@ export interface EditorPlacement {
   instanceId: string;
   product: Product;
   footprint: Footprint;
-  custom?: boolean;
 }
 
 export interface EditorState {
@@ -37,9 +35,6 @@ export interface EditorState {
 export type EditorAction =
   | { type: "restoreSaved"; room: Room; placements: EditorPlacement[]; budgetPkr: number | null }
   | { type: "setRoomName"; name: string }
-  | { type: "addFixedItem"; item: FixedItem }
-  | { type: "removeFixedItem"; id: string }
-  | { type: "addCustom"; placement: EditorPlacement }
   | { type: "addWindow"; window: WindowOpening }
   | { type: "removeWindow"; id: string }
   | { type: "setRoomSize"; width_cm: number; length_cm: number }
@@ -90,12 +85,6 @@ function reducer(state: EditorState, action: EditorAction): EditorState {
       return { ...initialEditorState, room: action.room, placements: action.placements, budgetPkr: action.budgetPkr };
     case "setRoomName":
       return { ...state, room: { ...state.room, name: action.name } };
-    case "addFixedItem":
-      return { ...state, room: { ...state.room, fixed_items: [...state.room.fixed_items, action.item] }, fitReport: null };
-    case "removeFixedItem":
-      return { ...state, room: { ...state.room, fixed_items: state.room.fixed_items.filter(item => item.id !== action.id) }, fitReport: null };
-    case "addCustom":
-      return { ...state, placements: [...state.placements, action.placement], selectedId: action.placement.instanceId, fitReport: null };
     case "addWindow":
       return { ...state, room: { ...state.room, windows: [...state.room.windows, action.window] }, fitReport: null };
     case "removeWindow":
