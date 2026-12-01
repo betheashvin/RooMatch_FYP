@@ -1,9 +1,10 @@
 """Relational catalog tables, including the revised SELLER entity."""
 
 from uuid import UUID, uuid4
+from datetime import datetime
 
 from pydantic import JsonValue
-from sqlalchemy import CheckConstraint, Column, Enum, JSON, Text
+from sqlalchemy import CheckConstraint, Column, DateTime, Enum, JSON, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, SQLModel
 
@@ -55,6 +56,9 @@ class CatalogProduct(SQLModel, table=True):
     seller_id: UUID = Field(foreign_key="sellers.seller_id", index=True)
     listing_url: str | None = Field(default=None, max_length=2048)
     sort_order: int = Field(default=0, ge=0, index=True)
+    created_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
+    updated_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
+
 
 class CatalogProductImage(SQLModel, table=True):
     """Ordered extra photos; the existing products.image remains the cover."""

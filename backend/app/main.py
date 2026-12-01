@@ -18,7 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .database import _ENV_FILE, create_schema, get_engine
 
-from .routers import auth, catalog, health, layouts, validate
+from .routers import admin, auth, catalog, health, layouts, validate
 
 load_dotenv(_ENV_FILE, override=False)
 
@@ -57,6 +57,7 @@ app.include_router(catalog.router, prefix="/api")
 app.include_router(validate.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(layouts.router, prefix="/api")
+app.include_router(admin.router, prefix="/api")
 
 
 @app.get("/")

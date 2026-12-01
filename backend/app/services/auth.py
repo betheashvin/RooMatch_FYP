@@ -76,3 +76,9 @@ def current_user(request: Request, session: Session = Depends(get_session)) -> U
     if user is None or not user.is_verified:
         raise HTTPException(403, "Verify your email before continuing.")
     return user
+
+def require_admin(response : Response, user: User = Depends(current_user)) -> User:
+    if not user.is_admin:
+        raise HTTPException(403, "Administrator access is required")
+    response.headers['Cache-Control'] = "no-store"
+    return user

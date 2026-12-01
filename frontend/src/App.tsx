@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { Editor } from "./editor/Editor";
 import { Home } from "./home/Home";
@@ -8,13 +8,19 @@ import { RequireAuth } from "./auth/AuthContext";
 import { Dashboard } from "./dashboard/Dashboard";
 import { CatalogPage } from "./catalog/CatalogPage";
 
+const AdminDashboard = lazy(() => import("./admin/AdminDashboard"));
+
 export default function App() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    if (!hash) {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    if (hash) {
+      const frame = window.requestAnimationFrame(() => {
+        document.getElementById(hash.slice(1))?.scrollIntoView();
+      });
+      return () => window.cancelAnimationFrame(frame);
     }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname, hash]);
 
   return (
@@ -41,6 +47,29 @@ export default function App() {
         element={
           <RequireAuth>
             <Dashboard />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin/login"
+        element={<AuthPage key="admin-login" mode="login" admin />}
+      />
+      <Route
+        path="/admin/*"
+        element={
+          <RequireAuth loginPath="/admin/login">
+            <Suspense
+              fallback={
+                <main
+                  className="min-h-screen bg-cream p-6 text-ink"
+                  role="status"
+                >
+                  Loading Admin Dashboard...
+                </main>
+              }
+            >
+              <AdminDashboard />
+            </Suspense>
           </RequireAuth>
         }
       />

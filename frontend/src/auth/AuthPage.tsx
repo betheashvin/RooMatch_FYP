@@ -3,18 +3,22 @@ import type { FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../lib/api";
 import { useAuth } from "./authState";
+import { PasswordField } from "./PasswordField";
 
 const FIELD = "w-full rounded-lg border border-sand bg-white px-3 py-3 text-ink focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20";
 const BUTTON = "w-full rounded-lg bg-terracotta px-4 py-3 font-medium text-cream hover:bg-terracotta-600 disabled:opacity-50";
 
-export function AuthPage({ mode }: { mode: "login" | "signup" | "verify" }) {
+export function AuthPage({ mode, admin = false }: { mode: "login" | "signup" | "verify"; admin?: boolean }) {
   const auth = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const candidate = params.get("next") || "/dashboard";
-  const next = candidate.startsWith("/") && !candidate.startsWith("//") && !candidate.includes("\\") ? candidate : "/dashboard";
+  const destination = admin ? "/admin" : "/dashboard";
+  const candidate = params.get("next") || destination;
+  const next = candidate.startsWith("/") && !candidate.startsWith("//") && !candidate.includes("\\") ? candidate : destination;
+  const adminLogin = mode === "login" && (admin || /^\/admin(?:[/?]|$)/.test(next));
   const [email, setEmail] = useState(params.get("email") || "");
   const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +37,13 @@ export function AuthPage({ mode }: { mode: "login" | "signup" | "verify" }) {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    setBusy(true); setError(null); setNotice(null);
+    setError(null);
+    setNotice(null);
+    if (mode === "signup" && password !== confirmation) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setBusy(true);
     try {
       if (mode === "signup") {
         await api.register(email, password);
@@ -65,20 +75,27 @@ export function AuthPage({ mode }: { mode: "login" | "signup" | "verify" }) {
   return <main className="flex min-h-screen flex-col items-center justify-center bg-forest-800 px-6 py-12">
     <Link to="/" className="mb-8 flex items-center gap-3 font-serif text-2xl text-cream"><img src="/logo.png" alt="" className="h-10 rounded-lg bg-cream p-1" />RooMatch</Link>
     <section className="w-full max-w-md rounded-2xl bg-cream p-7 text-ink shadow-xl sm:p-9">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-terracotta">Your room, your plans</p>
-      <h1 className="font-serif text-3xl">{mode === "signup" ? "Create your account" : mode === "verify" ? "Verify your email" : "Welcome back"}</h1>
-      <p className="mb-6 mt-3 text-sm text-ink/65">{mode === "verify" ? <>Enter the six-digit code sent to <strong className="break-all font-medium text-ink">{email}</strong>. It expires in 10 minutes.</> : "Save your room layouts and come back to them whenever you like."}</p>
+      {!adminLogin && <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-terracotta">Your room, your plans</p>}
+      <h1 className="font-serif text-3xl">{mode === "signup" ? "Create your account" : mode === "verify" ? "Verify your email" : adminLogin ? "Admin sign in" : "Welcome back"}</h1>
+      <p className="mb-6 mt-3 text-sm text-ink/65">{mode === "verify" ? <>Enter the six-digit code sent to <strong className="break-all font-medium text-ink">{email}</strong>. It expires in 10 minutes.</> : adminLogin ? "Use your RooMatch administrator account." : "Save your room layouts and come back to them whenever you like."}</p>
       <form onSubmit={submit} className="flex flex-col gap-4">
         {mode !== "verify" && <label className="flex flex-col gap-1.5 text-sm">Email address<input className={FIELD} type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} /></label>}
         {mode === "verify" ? <label className="flex flex-col gap-1.5 text-sm">Verification code<input className={FIELD + " text-center text-2xl tracking-[0.4em]"} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required minLength={6} maxLength={6} value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ""))} /></label>
-          : <label className="flex flex-col gap-1.5 text-sm">Password<input className={FIELD} type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={8} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />{mode === "signup" && <span className="text-xs text-ink/60">Use at least 8 characters.</span>}</label>}
+          : <PasswordField
+              label="Password"
+              value={password}
+              onChange={setPassword}
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              showLengthHint={mode === "signup"}
+            />}
+        {mode === "signup" && <PasswordField label="Confirm password" value={confirmation} onChange={setConfirmation} />}
         {mode === "login" && <Link to={`${linkTo("/forgot-password")}&email=${encodeURIComponent(email)}`} className="self-end text-sm text-terracotta underline">Forgot password?</Link>}
         {error && <p role="alert" className="rounded-lg bg-terracotta/10 p-3 text-sm text-terracotta-600">{error}</p>}
         {notice && <p role="status" className="rounded-lg bg-sage/20 p-3 text-sm">{notice}</p>}
         <button disabled={busy} className={BUTTON}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : mode === "verify" ? "Verify email" : "Sign in"}</button>
       </form>
       {mode === "verify" && <button type="button" onClick={() => void resend()} disabled={busy || cooldown > 0} className="mt-4 w-full text-sm text-terracotta disabled:text-ink/50">{cooldown ? `Resend code in ${cooldown}s` : "Resend verification code"}</button>}
-      <p className="mt-6 text-center text-sm text-ink/65">{mode === "login" ? <>New to RooMatch? <Link className="text-terracotta underline" to={linkTo("/signup")}>Create an account</Link></> : <Link className="text-terracotta underline" to={`${linkTo("/login")}&email=${encodeURIComponent(email)}`}>{mode === "verify" ? "Back to sign in" : "Already have an account? Sign in"}</Link>}</p>
+      {!adminLogin && <p className="mt-6 text-center text-sm text-ink/65">{mode === "login" ? <>New to RooMatch? <Link className="text-terracotta underline" to={linkTo("/signup")}>Create an account</Link></> : <Link className="text-terracotta underline" to={`${linkTo("/login")}&email=${encodeURIComponent(email)}`}>{mode === "verify" ? "Back to sign in" : "Already have an account? Sign in"}</Link>}</p>}
       {next === "/studio" && <Link to={next} className="mt-4 block text-center text-sm text-terracotta underline">Back to Studio</Link>}
     </section>
   </main>;

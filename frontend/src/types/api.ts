@@ -141,6 +141,7 @@ export interface User {
   user_id: string;
   email: string;
   is_verified: boolean;
+  is_admin: boolean;
   created_at: string;
 }
 

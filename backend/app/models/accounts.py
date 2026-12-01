@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, Column, DateTime, Text
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Text, false
 from sqlmodel import Field, SQLModel
 
 from .catalog import json_column
@@ -24,6 +24,7 @@ class User(SQLModel, table=True):
     email: str = Field(max_length=254, unique=True, index=True)
     password_hash: str = Field(sa_column=Column(Text, nullable=False))
     is_verified: bool = False
+    is_admin: bool = Field(default=False, sa_column=Column(Boolean, nullable=False, server_default=false()))
     created_at: datetime = Field(default_factory=utcnow, sa_column=timestamp())
     otp_hash: str | None = None
     otp_expires_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))

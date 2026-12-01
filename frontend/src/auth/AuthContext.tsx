@@ -44,7 +44,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }}>{children}</AuthContext.Provider>;
 }
 
-export function RequireAuth({ children, allowGuest = false }: { children: ReactNode; allowGuest?: boolean }) {
+export function RequireAuth({ children, allowGuest = false, loginPath = "/login" }: {
+  children: ReactNode; allowGuest?: boolean; loginPath?: string;
+}) {
   const { user, loading, error, refresh } = useAuth();
   const location = useLocation();
   if (allowGuest) return children;
@@ -52,6 +54,6 @@ export function RequireAuth({ children, allowGuest = false }: { children: ReactN
     <p role={error ? "alert" : "status"}>{error || "Loading your account…"}</p>
     {error && <button className="rounded-lg bg-terracotta px-5 py-2 text-cream" onClick={() => void refresh()}>Try again</button>}
   </main>;
-  if (!user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+  if (!user) return <Navigate to={`${loginPath}?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   return children;
 }

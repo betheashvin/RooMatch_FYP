@@ -35,6 +35,7 @@ class UserRead(BaseModel):
     user_id: UUID
     email: str
     is_verified: bool
+    is_admin: bool
     created_at: datetime
 
 
