@@ -22,6 +22,7 @@ class OpeningConfig(BaseModel):
     windows: list[Window] = Field(default_factory=list, max_length=100)
 
 
+# for 3d so remove?
 class Appearance(BaseModel):
     wall_color: str = Field(default="#ece7e0", pattern=r"^#[0-9a-fA-F]{6}$")
     wall_finish_id: str = Field(default="paint", max_length=40)

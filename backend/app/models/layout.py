@@ -32,7 +32,7 @@ class FitReport(BaseModel):
 
 class Layout(BaseModel):
     """A complete, authoritative recommendation: which products, placed where,
-    at what total cost, plus the fit report. This is what gets graded."""
+    at what total cost, plus the fit report."""
 
     room_id: str
     placements: list[Placement] = []

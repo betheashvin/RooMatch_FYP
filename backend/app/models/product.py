@@ -1,9 +1,7 @@
 """The furniture catalog schema.
 
 One `Product` is one real, locally-buyable item. Dimensions are the footprint
-the spatial-validation engine depends on. `style_embedding` is the precomputed CLIP vector used
-by the recommendation engine's style-similarity feature; it is filled in later
-(step 4), so it is optional here.
+the spatial-validation engine depends on.
 """
 
 from enum import Enum
@@ -14,7 +12,7 @@ from pydantic import BaseModel, Field, JsonValue
 
 
 class Category(str, Enum):
-    """Living-room categories for the MVP. Extend as the catalog grows."""
+    """Living-room categories."""
 
     sofa = "sofa"
     loveseat = "loveseat"
@@ -38,7 +36,7 @@ def seed_seller_id(name: str, contact_phone: str | None = None,
 
 
 class Seller(BaseModel):
-    """Curated supplier details, matching the SELLER entity in docs/erd_v2.md."""
+    """Curated supplier details."""
 
     seller_id: UUID = Field(default_factory=uuid4)
     name: str
@@ -63,13 +61,11 @@ class Product(BaseModel):
     style_tags: list[str] = []
     # Sub-type hints that a footprint cannot express, e.g. {"seats": "3"} on a
     # sofa or {"shape": "coffee"} on a table. Optional and free-form so adding a
-    # category or a variant never needs a schema change; the recommendation
-    # engine falls back to dimension-derived inference when a key is absent.
+    # category or a variant never needs a schema change.
     attributes: dict[str, str] = {}
     color: str | None = None
     image: str | None = None  # top-down thumbnail, e.g. /products/<id>.jpg
     glb_url: str | None = None  # optional 3D model for the viewer, e.g. /models/<id>.glb
     listing_url: str | None = None  # product page, separate from the seller website
-
     seller: Seller
-    style_embedding: list[float] | None = None  # precomputed CLIP vector (step 4)
+    style_embedding: list[float] | None = None  

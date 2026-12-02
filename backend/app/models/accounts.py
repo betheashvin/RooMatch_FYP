@@ -81,3 +81,4 @@ class LayoutItem(SQLModel, table=True):
     rotation_deg: int = 0
     label: str | None = Field(default=None, max_length=120)
     sort_order: int = 0
+    custom_dimensions: dict | None = Field(default=None, sa_column=json_column(nullable=True))

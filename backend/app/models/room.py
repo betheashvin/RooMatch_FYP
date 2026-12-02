@@ -1,8 +1,7 @@
 """The room model: what the floor-plan editor produces and the spatial engine consumes.
 
 A room is a rectangle (MVP) with three kinds of typed obstacle placed on or in
-it: doors (which also carry a swing zone), windows, and fixed furniture the user
-wants to keep. Everything is in centimeters, in the coordinate system described
+it: doors (which also carry a swing zone), and windows the user wants to keep. Everything is in centimeters, in the coordinate system described
 in `geometry.py`.
 """
 
@@ -45,14 +44,6 @@ class Window(BaseModel):
     sill_height_cm: float | None = None
 
 
-class FixedItem(BaseModel):
-    """Existing furniture the user keeps. Treated as an immovable obstacle."""
-
-    id: str
-    label: str
-    footprint: Footprint
-
-
 class Room(BaseModel):
     """A living room to be furnished. `width_cm` is the x-extent, `length_cm`
     the y-extent (depth). Height is optional and unused by the 2D engine."""
@@ -64,4 +55,3 @@ class Room(BaseModel):
     height_cm: float | None = None
     doors: list[Door] = []
     windows: list[Window] = []
-    fixed_items: list[FixedItem] = []
